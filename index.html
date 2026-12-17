@@ -57,3 +57,10 @@ const SEEDS=[[0,0]];
 for(let i=0;i<6;i++){const a=i/6*TAU;SEEDS.push([Math.cos(a)*.075,Math.sin(a)*.075])}
 for(let i=0;i<13;i++){const a=(i+.5)/13*TAU;SEEDS.push([Math.cos(a)*.148,Math.sin(a)*.148])}
 
+// pétala de lótus: oval, mais larga no meio, ponta fina, côncava como colher
+function petal(phi,tl,r0,L,curl,u,v){
+  const cp=Math.cos(phi),sp=Math.sin(phi),ct=Math.cos(tl),st=Math.sin(tl);
+  const w=.4*Math.sqrt(u)*Math.pow(1-u,.62)/.458;
+  const al=u*L,ac=v*w,off=-.6*v*v*w+curl*u*u-.05*Math.sin(PI*u);
+  return [r0*cp+st*cp*al-sp*ac+ct*cp*off, ct*al-st*off+.02, r0*sp+st*sp*al+cp*ac+ct*sp*off];
+}
