@@ -117,3 +117,17 @@ function lotus(o){
     }
   }
 }
+
+function leaf(o){
+  const X=xform(o);
+  for(let i=0;i<3600*Q;i++){
+    let r=Math.sqrt(rnd());if(rnd()<.12)r=.95+rnd()*.05;
+    const a=rnd()*TAU;
+    const y=.22*r*r+.06*Math.sin(a*7+o.pos[0])*r*r*r;
+    const vein=Math.abs((a/TAU*20)%1-.5)>.46;
+    let c=vein?[.38,.84,.58]:[.1,.42,.34];
+    if(r>.95)c=[.36,.82,.55];
+    const k=.6+.6*r;
+    add(X(r*Math.cos(a),y,r*Math.sin(a)),[c[0]*k,c[1]*k,c[2]*k],o.t0+r*.7);
+  }
+}
