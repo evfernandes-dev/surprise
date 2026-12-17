@@ -163,3 +163,19 @@ const leaves=[
 for(const f of flowers){const X=xform(f);stem(X(0,-.02,0),upOf(X),f.st);f.t0=f.st+1;lotus(f);}
 for(const l of leaves){const X=xform(l);stem(X(0,0,0),upOf(X),l.st);l.t0=l.st+1;leaf(l);}
 
+// fita e laço
+for(let i=0;i<1800*Q;i++){
+  const y=-2.15+rnd()*.35,a=rnd()*TAU,r=.13;
+  const k=((y*30+a*1.5)%1+1)%1<.5?1:.7;
+  add([Math.cos(a)*r,y,Math.sin(a)*r+.05],[1*k,.74*k,.86*k],3.6+rnd()*.3);
+}
+for(const sd of[-1,1]){
+  for(let i=0;i<800*Q;i++){
+    const a=rnd()*TAU,b=.82+rnd()*.18,tw=Math.sin(a)*.04;
+    add([sd*(.24+Math.cos(a)*.21*b),-1.97+Math.sin(a)*.11*b,-.1+tw+(rnd()-.5)*.05],[1,.68,.84],3.9+rnd()*.3);
+  }
+  for(let i=0;i<420*Q;i++){
+    const t=rnd();
+    add([sd*(.05+.22*t)+(rnd()-.5)*.04,-2-.55*t,-.12-.08*t+Math.sin(t*6)*.03],[1,.66,.83],4+t*.3);
+  }
+}
