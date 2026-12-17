@@ -330,3 +330,46 @@ addEventListener('keydown',e=>{if(start===null&&!e.metaKey&&!e.ctrlKey)go()});
 if(location.hash.includes('auto'))go();
 document.getElementById('again').addEventListener('click',()=>{start=performance.now();pre.style.opacity=1;hd.style.opacity=0;bar.style.opacity=0});
 
+// ---------- desenho ----------
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const time=start===null?-1:reduce?99:(now-start)/1000;
+  if(!ptrs.size&&start!==null)angY+=vel*dt;
+  // pontos -> cena HDR
+  gl.bindFramebuffer(gl.FRAMEBUFFER,scene.f);gl.viewport(0,0,W,H);
+  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  gl.useProgram(PTS.p);gl.bindVertexArray(vao);
+  const u=PTS.u;
+  gl.uniform1f(u.uT,time);gl.uniform1f(u.uCam,cam);gl.uniform1f(u.uF,F);gl.uniform1f(u.uCY,-.95);
+  gl.uniform1f(u.uPS,2);gl.uniform2f(u.uRot,angY,angX);gl.uniform2f(u.uRes,W,H);
+  gl.drawArrays(gl.POINTS,0,N);
+  gl.disable(gl.BLEND);
+  // bloom em 3 níveis
+  let src=scene.t;
+  for(const [A,B] of lv){
+    gl.useProgram(COPY.p);tex(COPY,'uTex',0,src);quad(COPY,A.f,A.w,A.h);
+    gl.useProgram(BLUR.p);tex(BLUR,'uTex',0,A.t);gl.uniform2f(BLUR.u.uDir,1/A.w,0);quad(BLUR,B.f,B.w,B.h);
+    tex(BLUR,'uTex',0,B.t);gl.uniform2f(BLUR.u.uDir,0,1/A.h);quad(BLUR,A.f,A.w,A.h);
+    src=A.t;
+  }
+  // composição final
+  gl.useProgram(COMP.p);
+  tex(COMP,'uS',0,scene.t);tex(COMP,'uB1',1,lv[0][0].t);tex(COMP,'uB2',2,lv[1][0].t);tex(COMP,'uB3',3,lv[2][0].t);
+  gl.uniform1f(COMP.u.uT,now/1000);gl.uniform1f(COMP.u.uExp,(hdr?.2:.5)*Math.pow(1.4/Q,.85));gl.uniform2f(COMP.u.uRes,W,H);
+  quad(COMP,null,W,H);
+  // textos
+  if(time>=0){
+    const nC=Math.min(CODE.length,Math.floor(time/4.6*CODE.length));
+    const txt=CODE.slice(0,nC)+(nC<CODE.length&&Math.floor(now/400)%2?'▌':'');
+    if(pre.textContent!==txt)pre.textContent=txt;
+    if(time>6&&pre.style.opacity!=='0')pre.style.opacity=0;
+    if(time>6.5&&hd.style.opacity!=='1'){hd.style.opacity=1;bar.style.opacity=1}
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
