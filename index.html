@@ -64,3 +64,56 @@ function petal(phi,tl,r0,L,curl,u,v){
   const al=u*L,ac=v*w,off=-.6*v*v*w+curl*u*u-.05*Math.sin(PI*u);
   return [r0*cp+st*cp*al-sp*ac+ct*cp*off, ct*al-st*off+.02, r0*sp+st*sp*al+cp*ac+ct*sp*off];
 }
+
+function lotus(o){
+  const X=xform(o),t0=o.t0,bud=!!o.bud;
+  const layers=bud?[{n:5,a:5,L:.92},{n:6,a:10,L:1},{n:7,a:16,L:1.03}]
+    :[{n:6,a:18,L:.8},{n:8,a:35,L:.95},{n:9,a:52,L:1.04},{n:10,a:68,L:1},{n:11,a:82,L:.9}];
+  const per=Math.round((bud?320:560)*Q);
+  const cB=[1,.96,.9],cM=bud?[1,.48,.7]:[1,.66,.82],cT=bud?[.95,.2,.52]:[.96,.28,.58];
+  const nL=layers.length;
+  layers.forEach((ly,li)=>{
+    for(let p=0;p<ly.n;p++){
+      const phi=(p+(li%2)*.5)/ly.n*TAU+(rnd()-.5)*.12;
+      const tl=(ly.a+(rnd()-.5)*6)*PI/180,tc=(4+li*3)*PI/180;
+      const L=ly.L*(.95+rnd()*.1),r0=bud?.04+li*.03:.2+li*.03,curl=bud?0:(li>=2?.12+.06*(li-2):.03);
+      const hue=(rnd()-.5)*.06;
+      for(let i=0;i<per;i++){
+        const u=Math.pow(rnd(),.8);let v=rnd()*2-1;
+        if(rnd()<.2)v=Math.sign(v)*(.94+rnd()*.06);
+        const po=petal(phi,tl,r0,L,curl,u,v),pc=bud?po:petal(phi,tc,.12+li*.012,L*.92,0,u,v);
+        const c=u<.45?mix(cB,cM,u/.45):mix(cM,cT,(u-.45)/.55);
+        let k=.55+.75*Math.pow(Math.abs(v),6)+.4*Math.pow(u,3);
+        if(Math.abs(Math.sin(v*PI*4.5))<.09&&u>.08)k*=1.35;
+        k*=.9+rnd()*.2;
+        const os=bud?0:t0+1.1+(nL-1-li)*.32;
+        const P=X(...po),C=X(...pc);
+        add(P,[(c[0]+hue)*k,c[1]*k,(c[2]-hue)*k],t0+.2+u*.6,{q:C,os});
+        if(!bud&&u>.3&&rnd()<.0005)add(P,[1.3,1.3,1.4],t0+.2,{q:C,os,k:1,s:.02});
+      }
+    }
+  });
+  if(bud)return;
+  for(let i=0;i<1700*Q;i++){
+    let p,c;
+    if(rnd()<.62){
+      const r=Math.sqrt(rnd())*.2,a=rnd()*TAU,x=r*Math.cos(a),z=r*Math.sin(a);
+      const dark=SEEDS.some(s=>(x-s[0])**2+(z-s[1])**2<.0007);
+      p=[x,.3+.025*(1-r/.2),z];c=dark?[.28,.36,.1]:[1,.88,.42];
+    }else{
+      const h=rnd(),a=rnd()*TAU,r=.1+.1*h;
+      p=[r*Math.cos(a),.05+.25*h,r*Math.sin(a)];c=[.72,.8,.32];
+    }
+    add(X(...p),c,t0+.9+rnd()*.5,{s:.0075});
+  }
+  const nf=Math.round(110*Math.sqrt(Q));
+  for(let f=0;f<nf;f++){
+    const a=f/nf*TAU+rnd()*.05,el=(20+rnd()*35)*PI/180,len=.2+rnd()*.1;
+    for(let j=0;j<18;j++){
+      const s=j/17,r=.2+Math.cos(el)*len*s,h=.16+Math.sin(el)*len*s;
+      const rc=.2+Math.cos(1.3)*len*s*.5,hc=.16+Math.sin(1.3)*len*s*.6;
+      const tip=s>.82;
+      add(X(r*Math.cos(a),h,r*Math.sin(a)),tip?[1.3,1.1,.55]:[1,.72,.26],t0+1+s*.3,{q:X(rc*Math.cos(a),hc,rc*Math.sin(a)),os:t0+1.6,s:tip?.011:.006});
+    }
+  }
+}
