@@ -279,3 +279,17 @@ function target(w,h){
   const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
   return {t,f,w,h};
 }
+let W,H,DPR,F,scene,lv=[];
+function resize(){
+  DPR=Math.min(devicePixelRatio||1,2);
+  W=Math.max(2,Math.floor(innerWidth*DPR));H=Math.max(2,Math.floor(innerHeight*DPR));
+  cv.width=W;cv.height=H;
+  for(const o of [scene,...lv.flat()])if(o){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)}
+  scene=target(W,H);lv=[];
+  for(let l=1;l<=3;l++){const w=Math.max(1,W>>(l+1)),h=Math.max(1,H>>(l+1));lv.push([target(w,h),target(w,h)])}
+  F=Math.min(.76*H/4.9,.9*W/3.6)*9;
+}
+addEventListener('resize',resize);resize();
+
+function quad(P,dst,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,dst);gl.viewport(0,0,w,h);gl.useProgram(P.p);gl.bindVertexArray(qvao);gl.drawArrays(gl.TRIANGLES,0,3)}
+function tex(P,name,unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P.u[name],unit)}
