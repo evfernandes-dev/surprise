@@ -243,3 +243,22 @@ void main(){
 in vec3 vCol;out vec4 o;
 void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;if(r>1.)discard;o=vec4(vCol*exp(-r*3.2),1.);}`);
 
+const VQ=`in vec2 aP;out vec2 vUv;void main(){vUv=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}`;
+const COPY=prog(VQ,`in vec2 vUv;uniform sampler2D uTex;out vec4 o;void main(){o=texture(uTex,vUv);}`);
+const BLUR=prog(VQ,`in vec2 vUv;uniform sampler2D uTex;uniform vec2 uDir;out vec4 o;
+void main(){vec3 c=texture(uTex,vUv).rgb*.227027;
+c+=(texture(uTex,vUv+uDir*1.3846).rgb+texture(uTex,vUv-uDir*1.3846).rgb)*.3162162;
+c+=(texture(uTex,vUv+uDir*3.2308).rgb+texture(uTex,vUv-uDir*3.2308).rgb)*.0702703;o=vec4(c,1.);}`);
+const COMP=prog(VQ,`in vec2 vUv;uniform sampler2D uS,uB1,uB2,uB3;uniform float uT,uExp;uniform vec2 uRes;out vec4 o;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+  vec3 c=texture(uS,vUv).rgb+texture(uB1,vUv).rgb*.32+texture(uB2,vUv).rgb*.28+texture(uB3,vUv).rgb*.32;
+  vec2 q=vUv-vec2(.5,.6);q.x*=uRes.x/uRes.y;float d=length(q);
+  vec3 bg=mix(vec3(.045,.07,.19),vec3(.006,.009,.028),smoothstep(0.,.95,d));
+  vec3 col=aces(c*uExp)+bg;
+  col*=1.-.4*smoothstep(.45,1.2,d);
+  col+=(hash(vUv*uRes+fract(uT)*91.)-.5)*.03;
+  o=vec4(col,1.);
+}`);
+
