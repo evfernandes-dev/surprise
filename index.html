@@ -147,3 +147,19 @@ function stem(base,up,t0){
     add(p,[.2*k,.62*k,.34*k],t0+(1-s)*1.1,{s:.006});
   }
 }
+
+const flowers=[
+  {pos:[0,.55,0],rx:.3,rz:0,s:.62,st:0},
+  {pos:[-.92,.05,.2],rx:.25,rz:.5,s:.55,st:.3},
+  {pos:[.92,.12,-.15],rx:.2,rz:-.5,s:.55,st:.55},
+  {pos:[-.4,1.08,-.45],rx:-.05,rz:.2,s:.42,bud:true,st:.7},
+  {pos:[.55,-.45,.55],rx:.6,rz:-.7,s:.36,bud:true,st:.4}
+];
+const leaves=[
+  {pos:[-1.15,-.95,-.45],rx:-.35,rz:.85,s:.62,st:.1},
+  {pos:[1.2,-.8,-.55],rx:-.35,rz:-.8,s:.6,st:.2},
+  {pos:[.1,-.55,-.95],rx:-1,rz:0,s:.6,st:.15}
+];
+for(const f of flowers){const X=xform(f);stem(X(0,-.02,0),upOf(X),f.st);f.t0=f.st+1;lotus(f);}
+for(const l of leaves){const X=xform(l);stem(X(0,0,0),upOf(X),l.st);l.t0=l.st+1;leaf(l);}
+
