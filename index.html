@@ -293,3 +293,40 @@ addEventListener('resize',resize);resize();
 
 function quad(P,dst,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,dst);gl.viewport(0,0,w,h);gl.useProgram(P.p);gl.bindVertexArray(qvao);gl.drawArrays(gl.TRIANGLES,0,3)}
 function tex(P,name,unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P.u[name],unit)}
+
+// ---------- interação ----------
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let angY=-.35,angX=.26,cam=9,vel=reduce?0:.18,start=null,last=performance.now();
+const ptrs=new Map();let pinch=0;
+const wrap=document.getElementById('wrap');
+wrap.addEventListener('pointerdown',e=>{if(e.target.closest('button,#intro'))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);wrap.setPointerCapture(e.pointerId);wrap.style.cursor='grabbing'});
+wrap.addEventListener('pointermove',e=>{
+  const pr=ptrs.get(e.pointerId);if(!pr)return;
+  if(ptrs.size===2){
+    ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(pinch)cam=Math.max(5,Math.min(14,cam*pinch/d));pinch=d;return;
+  }
+  angY+=(e.clientX-pr[0])*.008;angX=Math.max(-.5,Math.min(.8,angX+(e.clientY-pr[1])*.006));
+  ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+});
+const up=e=>{ptrs.delete(e.pointerId);pinch=0;if(!ptrs.size)wrap.style.cursor='grab'};
+wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);
+wrap.addEventListener('wheel',e=>{e.preventDefault();cam=Math.max(5,Math.min(14,cam*(1+e.deltaY*.0012)))},{passive:false});
+
+const CODE=`// buquê de lótus: só pontos de luz e matemática
+for (const camada of camadas) {
+  for (let p = 0; p < camada.petalas; p++) {
+    const phi = p / camada.petalas * TAU;
+    const w = 0.4 * sqrt(u) * (1 - u) ** 0.62 / 0.458;
+    const aberta = suave(tempo - camada.abre);
+    pontos.add(mix(fechada, aberta, aberta), rosa(u));
+  }
+}`;
+const pre=document.getElementById('code'),hd=document.getElementById('hd'),bar=document.getElementById('bar'),intro=document.getElementById('intro');
+function go(){if(start!==null)return;start=performance.now();intro.style.opacity=0;intro.style.pointerEvents='none';setTimeout(()=>intro.remove(),1700)}
+intro.addEventListener('click',go);
+addEventListener('keydown',e=>{if(start===null&&!e.metaKey&&!e.ctrlKey)go()});
+if(location.hash.includes('auto'))go();
+document.getElementById('again').addEventListener('click',()=>{start=performance.now();pre.style.opacity=1;hd.style.opacity=0;bar.style.opacity=0});
+
